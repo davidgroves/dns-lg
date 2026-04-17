@@ -1,0 +1,96 @@
+# Copy to config.yaml and adjust for your environment.
+
+server:
+  listen: ":8080"
+  # Optional second listener for Prometheus only (same routes as main if unset).
+  metrics_listen: ""
+
+auth:
+  # When false, API accepts requests without JWT (dev / trusted networks only).
+  enabled: false
+  issuer: "https://login.microsoftonline.com/{tenant-id}/v2.0"
+  audience: "{api-app-client-id}"
+  # audiences: ["{client-id}", "api://{app-id}"]
+  internal_group_id: ""
+  jwks_cache_minutes: 60
+
+limits:
+  max_timeout_ms: 5000
+  max_concurrent_queries: 100
+  rate_limit_rpm_per_subject: 120
+  # Raise when you list many resolver rows (plain + DoH + DoT + DoQ × providers × address families).
+  # max_resolvers_per_request: 32
+  # max_vantages_per_hub_request: 16
+
+# Optional: central hub that fans out to regional dns-lg instances (different egress).
+# hub:
+#   enabled: true
+#   upstream_timeout_ms: 12000
+#   expose_base_urls_in_catalog: false
+#   sites:
+#     - id: lhr
+#       label: "London (LHR)"
+#       base_url: "http://dns-lg-lhr.internal:8080"
+#       # upstream_bearer_env: "LG_LHR_TOKEN"
+#     - id: iad
+#       label: "US-East (IAD)"
+#       base_url: "http://dns-lg-iad.internal:8080"
+
+observability:
+  log_format: json
+  metrics_path: /metrics
+  wide_events:
+    sample_rate: 1
+    emit_main_attribute: true
+    redact_qname: false
+
+# Resolvers: each row is one upstream target. Optional `protocols` restricts POST /query transports
+# (udp, tcp, auto, doh, dot, doq; `https` is accepted as an alias for doh). If omitted: https://… → doh only;
+# otherwise defaults to udp, tcp, auto. Use `tls_server_name` when `address` is an IP but the TLS cert
+# is issued for a hostname (DoT / DoQ). Port defaults: 53 plain DNS, 853 dot/doq-only, 443 implied for DoH URLs.
+# Optional `ui_group` + `group_label`: same ui_group merges into one row in the web UI (greyed when the
+# Protocol dropdown does not match any member’s transports).
+#
+# The repository `config.yaml` includes Cloudflare (1.1.1.1 + 2606:4700:4700::1111), Google (8.8.8.8 +
+# 2001:4860:4860::8888), and Quad9 (9.9.9.9 + 2620:fe::fe) with plain DNS, DoH, DoT, and DoQ rows.
+resolvers:
+  - id: example-plain
+    ui_group: example
+    group_label: "Example resolver"
+    label: "Example — plain DNS"
+    address: "203.0.113.53"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [example]
+
+  - id: example-doh
+    ui_group: example
+    group_label: "Example resolver"
+    label: "Example — DoH (RFC 8484 POST)"
+    address: "https://dns.google/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [example]
+
+  - id: example-dot-ip
+    ui_group: example
+    group_label: "Example resolver"
+    label: "Example — DoT to resolver IP (SNI override)"
+    address: "8.8.8.8"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [dot]
+    visibility: public
+    tags: [example]
+
+  - id: example-doq-ip
+    ui_group: example
+    group_label: "Example resolver"
+    label: "Example — DoQ to resolver IP (SNI override)"
+    address: "8.8.8.8"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [doq]
+    visibility: public
+    tags: [example]

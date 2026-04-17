@@ -1,0 +1,247 @@
+server:
+  listen: ":8080"
+  metrics_listen: ""
+  log_level: info
+
+auth:
+  enabled: false
+  issuer: ""
+  audience: ""
+  internal_group_id: ""
+
+limits:
+  max_timeout_ms: 5000
+  max_concurrent_queries: 100
+  rate_limit_rpm_per_subject: 600
+  max_resolvers_per_request: 32
+
+observability:
+  log_format: json
+  metrics_path: /metrics
+  wide_events:
+    sample_rate: 1
+    emit_main_attribute: true
+    redact_qname: false
+
+# Resolvers with the same ui_group appear as one row in the web UI; group_label is the row title.
+# Cloudflare / Google: plain DNS, DoH, DoT, DoQ. Quad9 DoH uses dns.quad9.net; other Quad9 transports use 9.9.9.9 / 2620:fe::fe.
+resolvers:
+  - id: cloudflare-inet4-udp
+    ui_group: cf-1.1.1.1
+    group_label: "Cloudflare 1.1.1.1"
+    label: "Cloudflare — plain DNS (1.1.1.1)"
+    address: "1.1.1.1"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [cloudflare, inet4, udp]
+  - id: cloudflare-inet4-doh
+    ui_group: cf-1.1.1.1
+    group_label: "Cloudflare 1.1.1.1"
+    label: "Cloudflare — DoH (1.1.1.1)"
+    address: "https://1.1.1.1/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [cloudflare, inet4, doh]
+  - id: cloudflare-inet4-dot
+    ui_group: cf-1.1.1.1
+    group_label: "Cloudflare 1.1.1.1"
+    label: "Cloudflare — DoT (1.1.1.1)"
+    address: "1.1.1.1"
+    port: 853
+    tls_server_name: "one.one.one.one"
+    protocols: [dot]
+    visibility: public
+    tags: [cloudflare, inet4, dot]
+  - id: cloudflare-inet4-doq
+    ui_group: cf-1.1.1.1
+    group_label: "Cloudflare 1.1.1.1"
+    label: "Cloudflare — DoQ (1.1.1.1)"
+    address: "1.1.1.1"
+    port: 853
+    tls_server_name: "one.one.one.one"
+    protocols: [doq]
+    visibility: public
+    tags: [cloudflare, inet4, doq]
+
+  - id: cloudflare-inet6-udp
+    ui_group: cf-v6
+    group_label: "Cloudflare (IPv6)"
+    label: "Cloudflare — plain DNS (IPv6)"
+    address: "2606:4700:4700::1111"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [cloudflare, inet6, udp]
+  - id: cloudflare-inet6-doh
+    ui_group: cf-v6
+    group_label: "Cloudflare (IPv6)"
+    label: "Cloudflare — DoH (IPv6)"
+    address: "https://[2606:4700:4700::1111]/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [cloudflare, inet6, doh]
+  - id: cloudflare-inet6-dot
+    ui_group: cf-v6
+    group_label: "Cloudflare (IPv6)"
+    label: "Cloudflare — DoT (IPv6)"
+    address: "2606:4700:4700::1111"
+    port: 853
+    tls_server_name: "one.one.one.one"
+    protocols: [dot]
+    visibility: public
+    tags: [cloudflare, inet6, dot]
+  - id: cloudflare-inet6-doq
+    ui_group: cf-v6
+    group_label: "Cloudflare (IPv6)"
+    label: "Cloudflare — DoQ (IPv6)"
+    address: "2606:4700:4700::1111"
+    port: 853
+    tls_server_name: "one.one.one.one"
+    protocols: [doq]
+    visibility: public
+    tags: [cloudflare, inet6, doq]
+
+  - id: google-inet4-udp
+    ui_group: gg-8.8.8.8
+    group_label: "Google 8.8.8.8"
+    label: "Google — plain DNS (8.8.8.8)"
+    address: "8.8.8.8"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [google, inet4, udp]
+  - id: google-inet4-doh
+    ui_group: gg-8.8.8.8
+    group_label: "Google 8.8.8.8"
+    label: "Google — DoH (8.8.8.8)"
+    address: "https://8.8.8.8/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [google, inet4, doh]
+  - id: google-inet4-dot
+    ui_group: gg-8.8.8.8
+    group_label: "Google 8.8.8.8"
+    label: "Google — DoT (8.8.8.8)"
+    address: "8.8.8.8"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [dot]
+    visibility: public
+    tags: [google, inet4, dot]
+  - id: google-inet4-doq
+    ui_group: gg-8.8.8.8
+    group_label: "Google 8.8.8.8"
+    label: "Google — DoQ (8.8.8.8)"
+    address: "8.8.8.8"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [doq]
+    visibility: public
+    tags: [google, inet4, doq]
+
+  - id: google-inet6-udp
+    ui_group: gg-v6
+    group_label: "Google (IPv6)"
+    label: "Google — plain DNS (IPv6)"
+    address: "2001:4860:4860::8888"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [google, inet6, udp]
+  - id: google-inet6-doh
+    ui_group: gg-v6
+    group_label: "Google (IPv6)"
+    label: "Google — DoH (IPv6)"
+    address: "https://[2001:4860:4860::8888]/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [google, inet6, doh]
+  - id: google-inet6-dot
+    ui_group: gg-v6
+    group_label: "Google (IPv6)"
+    label: "Google — DoT (IPv6)"
+    address: "2001:4860:4860::8888"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [dot]
+    visibility: public
+    tags: [google, inet6, dot]
+  - id: google-inet6-doq
+    ui_group: gg-v6
+    group_label: "Google (IPv6)"
+    label: "Google — DoQ (IPv6)"
+    address: "2001:4860:4860::8888"
+    port: 853
+    tls_server_name: "dns.google"
+    protocols: [doq]
+    visibility: public
+    tags: [google, inet6, doq]
+
+  - id: quad9-inet4-udp
+    ui_group: q9-9.9.9.9
+    group_label: "Quad9 9.9.9.9"
+    label: "Quad9 — plain DNS (9.9.9.9)"
+    address: "9.9.9.9"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [quad9, inet4, udp]
+  - id: quad9-doh
+    ui_group: q9-9.9.9.9
+    group_label: "Quad9 9.9.9.9"
+    label: "Quad9 — DoH (dns.quad9.net)"
+    address: "https://dns.quad9.net/dns-query"
+    protocols: [doh]
+    visibility: public
+    tags: [quad9, doh]
+  - id: quad9-inet4-dot
+    ui_group: q9-9.9.9.9
+    group_label: "Quad9 9.9.9.9"
+    label: "Quad9 — DoT (9.9.9.9)"
+    address: "9.9.9.9"
+    port: 853
+    tls_server_name: "dns.quad9.net"
+    protocols: [dot]
+    visibility: public
+    tags: [quad9, inet4, dot]
+  - id: quad9-inet4-doq
+    ui_group: q9-9.9.9.9
+    group_label: "Quad9 9.9.9.9"
+    label: "Quad9 — DoQ (9.9.9.9)"
+    address: "9.9.9.9"
+    port: 853
+    tls_server_name: "dns.quad9.net"
+    protocols: [doq]
+    visibility: public
+    tags: [quad9, inet4, doq]
+
+  - id: quad9-inet6-udp
+    ui_group: q9-v6
+    group_label: "Quad9 (IPv6)"
+    label: "Quad9 — plain DNS (IPv6)"
+    address: "2620:fe::fe"
+    port: 53
+    protocols: [udp, tcp, auto]
+    visibility: public
+    tags: [quad9, inet6, udp]
+  - id: quad9-inet6-dot
+    ui_group: q9-v6
+    group_label: "Quad9 (IPv6)"
+    label: "Quad9 — DoT (IPv6)"
+    address: "2620:fe::fe"
+    port: 853
+    tls_server_name: "dns.quad9.net"
+    protocols: [dot]
+    visibility: public
+    tags: [quad9, inet6, dot]
+  - id: quad9-inet6-doq
+    ui_group: q9-v6
+    group_label: "Quad9 (IPv6)"
+    label: "Quad9 — DoQ (IPv6)"
+    address: "2620:fe::fe"
+    port: 853
+    tls_server_name: "dns.quad9.net"
+    protocols: [doq]
+    visibility: public
+    tags: [quad9, inet6, doq]
